@@ -1,4 +1,6 @@
-name: Build
+
+name: Build TheLionKing
+
 on:
   push:
   workflow_dispatch:
@@ -6,17 +8,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Java 21 installieren
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.2.0
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
+          gradle-version: "9.2.1"
+
+      - name: Mod bauen
+        run: gradle build --no-daemon
+
+      - name: JAR hochladen
+        uses: actions/upload-artifact@v4
         with:
-          name: autoorder-jar
-          path: build/libs/*.jar
+          name: thelionking-jar
+          path: |
+            build/libs/thelionking-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
